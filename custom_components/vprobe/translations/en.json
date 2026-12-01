@@ -9,6 +9,9 @@
           "poll_interval": "Polling interval",
           "name": "Plant name",
           "serial_number": "Probe serial number"
+        },
+        "data_description": {
+          "serial_number": "Don’t include leading zeros."
         }
       },
       "reconfigure": {
@@ -52,6 +55,9 @@
           "data": {
             "name": "Plant name",
             "serial_number": "Probe serial number"
+          },
+          "data_description": {
+            "serial_number": "Don’t include leading zeros."
           }
         },
         "reconfigure": {

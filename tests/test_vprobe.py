@@ -8,6 +8,7 @@ from homeassistant.config_entries import SOURCE_REAUTH, SOURCE_RECONFIGURE, SOUR
 from homeassistant.const import CONF_API_KEY, CONF_NAME, STATE_UNAVAILABLE
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util.dt import utcnow
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -45,16 +46,19 @@ def mock_probe(http, serial, *, key=_KEY, status=200, **overrides):
         "tempInd": 1,
         "humInd": 2,
         "moistureInd": 0,
-        "message": ["N241", "N999"],
+        "message": ["N220", "N241", "N999"],
         "rev": 31,
         "SENSORS": "example units",
         "INDICATORS": "example legend",
     }
+    sample.update(overrides)
+    if sample["rev"] is None:
+        del sample["rev"]
     http.get(
         LIVE_DATA_URL,
         params={"api-key": key, "vprobe-sn": serial},
         status=status,
-        json=sample | overrides,
+        json=sample,
     )
 
 
@@ -141,8 +145,11 @@ async def test_one_cloud_request_per_probe_and_partial_failure_recovery(hass, ai
     assert sensor_state(hass, _FIRST_SERIAL, "temperature_status").state == "Orange"
     assert sensor_state(hass, _FIRST_SERIAL, "humidity_status").state == "Red"
     messages = sensor_state(hass, _FIRST_SERIAL, "vplants_messages")
-    assert messages.state == "Air is too humid · N999"
-    assert messages.attributes["message"] == ["N241", "N999"]
+    assert messages.state == "Insufficient sunlight · Air is too humid · Unknown Vplants message"
+    assert messages.attributes["message"] == ["N220", "N241", "N999"]
+    assert messages.attributes["descriptions"] == [
+        "Insufficient sunlight", "Air is too humid", "Unknown Vplants message",
+    ]
     assert messages.attributes["rev"] == 31
 
     aioclient_mock.clear_requests()
@@ -154,15 +161,30 @@ async def test_one_cloud_request_per_probe_and_partial_failure_recovery(hass, ai
     assert sensor_state(hass, _FIRST_SERIAL, "soil_moisture").state == STATE_UNAVAILABLE
     assert sensor_state(hass, _SECOND_SERIAL, "soil_moisture").state == "32.5"
     assert sensor_state(hass, _SECOND_SERIAL, "top_soil_moisture").state == STATE_UNAVAILABLE
-    assert sensor_state(hass, _SECOND_SERIAL, "vplants_messages").state == "N241 · N999"
+    assert sensor_state(hass, _SECOND_SERIAL, "vplants_messages").state == messages.state
 
     aioclient_mock.clear_requests()
     mock_probe(aioclient_mock, _FIRST_SERIAL, message=[])
-    mock_probe(aioclient_mock, _SECOND_SERIAL)
+    mock_probe(aioclient_mock, _SECOND_SERIAL, rev=None, message=["N220"])
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert aioclient_mock.call_count == 2
     assert sensor_state(hass, _FIRST_SERIAL, "vplants_messages").state == "No messages"
+    without_revision = sensor_state(hass, _SECOND_SERIAL, "vplants_messages")
+    assert without_revision.state == "Insufficient sunlight"
+    assert "rev" not in without_revision.attributes
+
+
+async def test_serial_number_guidance_is_loaded_for_both_forms(hass, aioclient_mock):
+    await set_up_account(hass, aioclient_mock)
+    config = await async_get_translations(hass, "en", "config", {DOMAIN})
+    probes = await async_get_translations(hass, "en", "config_subentries", {DOMAIN})
+    assert config[
+        "component.vprobe.config.step.user.data_description.serial_number"
+    ] == "Don’t include leading zeros."
+    assert probes[
+        "component.vprobe.config_subentries.probe.step.user.data_description.serial_number"
+    ] == "Don’t include leading zeros."
 
 
 async def test_settings_update_changes_polling_and_rejects_bad_keys(hass, aioclient_mock):

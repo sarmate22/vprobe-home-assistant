@@ -24,8 +24,8 @@ from .coordinator import VprobeConfigEntry, VprobeCoordinator
 
 _STATUS = {0: "Green", 1: "Orange", 2: "Red"}
 
-# Vplants message table revision 31. Keep the raw code when the revision or
-# code is unfamiliar, so updates to the vendor API never mislabel an advisory.
+# Published Vplants message table, revision 31. A reading can include a known
+# code without identifying which revision of the table it uses.
 _MESSAGES = {
     "N010": "Watering due on schedule",
     "N011": "Soil is draining poorly",
@@ -41,7 +41,7 @@ _MESSAGES = {
     "N201": "Multi-depth probe only partly inserted",
     "N210": "Soil is too dry",
     "N211": "Soil is too wet",
-    "N220": "Sunlight is below range",
+    "N220": "Insufficient sunlight",
     "N221": "Sunlight is above range",
     "N230": "Air is too cold",
     "N231": "Air is too hot",
@@ -60,6 +60,12 @@ _MESSAGES = {
     "N810": "Identifying plant",
     "N811": "Plant identified",
 }
+
+
+def _message_descriptions(codes: Any) -> list[str] | None:
+    if not isinstance(codes, list) or any(not isinstance(code, str) for code in codes):
+        return None
+    return [_MESSAGES.get(code, "Unknown Vplants message") for code in codes]
 
 
 def _measurement(value: Any) -> int | float | None:
@@ -211,20 +217,24 @@ class VprobeSensor(CoordinatorEntity[VprobeCoordinator], SensorEntity):
         return _measurement(value)
 
     def _message_summary(self, codes: Any) -> str | None:
-        if not isinstance(codes, list) or any(not isinstance(code, str) for code in codes):
+        descriptions = _message_descriptions(codes)
+        if descriptions is None:
             return None
-        if not codes:
+        if not descriptions:
             return "No messages"
-        labels = _MESSAGES if self._sample.get("rev") in (31, "31") else {}
-        summary = " · ".join(labels.get(code, code) for code in codes)
+        summary = " · ".join(descriptions)
         return summary if len(summary) <= 255 else f"{summary[:254]}…"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if self.entity_description.field != "message":
             return None
-        return {
+        attributes = {
             key: self._sample[key]
             for key in ("message", "rev", "sn", "SENSORS", "INDICATORS")
             if key in self._sample
         }
+        descriptions = _message_descriptions(self._sample.get("message"))
+        if descriptions is not None:
+            attributes["descriptions"] = descriptions
+        return attributes
