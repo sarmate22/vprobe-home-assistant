@@ -1,6 +1,7 @@
 {
   "domain": "vprobe",
   "name": "Vprobe",
+  "categories": ["garden_plants"],
   "codeowners": ["@sarmate22"],
   "config_flow": true,
   "documentation": "https://github.com/sarmate22/vprobe-home-assistant",
@@ -9,5 +10,5 @@
   "issue_tracker": "https://github.com/sarmate22/vprobe-home-assistant/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.1"
+  "version": "0.1.2"
 }
