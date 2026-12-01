@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Vprobe",
+        "description": "Find your key in Vplants under Profile → Vprobe API. Enter the name and serial number of your first linked probe. You can add more probes after setup.",
+        "data": {
+          "api_key": "Vplants API key",
+          "poll_interval": "Polling interval",
+          "name": "Plant name",
+          "serial_number": "Probe serial number"
+        }
+      },
+      "reconfigure": {
+        "title": "Vprobe settings",
+        "description": "Set how often Home Assistant checks for a new cloud reading. Leave the key field blank to keep the current key.",
+        "data": {
+          "api_key": "New Vplants API key",
+          "poll_interval": "Polling interval"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect Vprobe",
+        "description": "Enter a valid API key from Vplants under Profile → Vprobe API.",
+        "data": {"api_key": "Vplants API key"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Home Assistant could not retrieve data from Vplants. Try again shortly.",
+      "invalid_auth": "Vplants did not accept this API key.",
+      "empty_name": "Enter a plant name.",
+      "invalid_serial": "Enter a probe serial number using digits only.",
+      "invalid_interval": "Enter a whole number from 1 to 1,440 minutes.",
+      "probe_not_found": "Vplants returned no readings for this serial. Check the serial and make sure the probe is linked to this account and has uploaded a reading."
+    },
+    "abort": {
+      "already_configured": "Vprobe is already set up. Add more probes from the integration page.",
+      "reconfigure_successful": "Vprobe settings updated.",
+      "reauth_successful": "Vprobe reconnected."
+    }
+  },
+  "config_subentries": {
+    "probe": {
+      "entry_type": "Probe",
+      "initiate_flow": {
+        "user": "Add probe",
+        "reconfigure": "Rename probe"
+      },
+      "step": {
+        "user": {
+          "title": "Add a Vprobe",
+          "data": {
+            "name": "Plant name",
+            "serial_number": "Probe serial number"
+          }
+        },
+        "reconfigure": {
+          "title": "Rename probe",
+          "data": {"name": "Plant name"}
+        }
+      },
+      "error": {
+        "cannot_connect": "Home Assistant could not retrieve data from Vplants. Try again shortly.",
+        "invalid_auth": "The saved API key was rejected. Update the key in the Vprobe integration settings.",
+        "empty_name": "Enter a plant name.",
+        "invalid_serial": "Enter a probe serial number using digits only.",
+        "duplicate_probe": "This probe is already configured.",
+        "probe_not_found": "Vplants returned no readings for this serial. Check the serial and make sure the probe is linked to this account and has uploaded a reading."
+      },
+      "abort": {"reconfigure_successful": "Probe renamed."}
+    }
+  },
+  "entity": {
+    "sensor": {
+      "soil_moisture": {"name": "Soil moisture"},
+      "air_temperature": {"name": "Air temperature"},
+      "humidity": {"name": "Humidity"},
+      "light": {"name": "Light"},
+      "battery_voltage": {"name": "Battery voltage"},
+      "last_reading": {"name": "Last reading"},
+      "wifi_signal": {"name": "Wi-Fi signal"},
+      "top_soil_moisture": {"name": "Top soil moisture"},
+      "middle_soil_moisture": {"name": "Middle soil moisture"},
+      "bottom_soil_moisture": {"name": "Bottom soil moisture"},
+      "active_moisture_sensors": {"name": "Active moisture sensors"},
+      "light_status": {"name": "Light status"},
+      "temperature_status": {"name": "Temperature status"},
+      "humidity_status": {"name": "Humidity status"},
+      "moisture_status": {"name": "Moisture status"},
+      "vplants_messages": {"name": "Vplants messages"}
+    }
+  }
+}
