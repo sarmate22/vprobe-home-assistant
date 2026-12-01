@@ -2,11 +2,17 @@
 
 An independent Home Assistant integration for Vortex Vitality's Vprobe plant sensors. It uses the [documented Vplants REST API](https://vortexvitality.uk/smart-home-automation/rest-api/) and creates one Home Assistant device for each probe. It requires Home Assistant 2026.6.3 or later and a Vplants account with at least one linked probe that has uploaded a reading.
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-**HACS** — Open HACS, select **Custom repositories** in its menu, and add `https://github.com/sarmate22/vprobe-home-assistant` with category **Integration**. Open **Vprobe**, select **Download**, then restart Home Assistant.
+[![Open Vprobe in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sarmate22&repository=vprobe-home-assistant&category=integration)
 
-**Manual** — Copy the `custom_components/vprobe` folder into your Home Assistant configuration folder so it contains `custom_components/vprobe/manifest.json`. Restart Home Assistant.
+**Home Assistant 2026.11 or later** — Open **Settings → Marketplace**, search for **Vprobe**, then select **Install**. If Vprobe doesn’t appear in the catalogue yet, use the button above or select **Add from link** and enter `https://github.com/sarmate22/vprobe-home-assistant`.
+
+**Earlier supported versions with HACS** — Search for **Vprobe** in HACS. If it doesn’t appear, use the button above or open **Custom repositories** and add `https://github.com/sarmate22/vprobe-home-assistant` with category **Integration**. Open **Vprobe**, select **Download**, then restart Home Assistant.
+
+**Manual install** — Copy the `custom_components/vprobe` folder into your Home Assistant configuration folder so it contains `custom_components/vprobe/manifest.json`. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Set up and manage probes
 
